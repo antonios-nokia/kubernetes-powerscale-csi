@@ -1,0 +1,13 @@
+# Test PVC using Access Zone 1
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-pvc-az1
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: powerscale-az1

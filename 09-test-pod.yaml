@@ -1,0 +1,23 @@
+# Test pod mounting both access zone PVCs
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-powerscale
+  namespace: default
+spec:
+  containers:
+    - name: test
+      image: busybox:latest
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: data-az1
+          mountPath: /mnt/az1
+        - name: data-az2
+          mountPath: /mnt/az2
+  volumes:
+    - name: data-az1
+      persistentVolumeClaim:
+        claimName: test-pvc-az1
+    - name: data-az2
+      persistentVolumeClaim:
+        claimName: test-pvc-az2

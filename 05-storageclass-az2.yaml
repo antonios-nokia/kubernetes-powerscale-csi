@@ -1,0 +1,21 @@
+# StorageClass for Access Zone 2 (development)
+#
+# AccessZone   - the name of the access zone on PowerScale (as shown in OneFS)
+# IsiPath      - base directory path where volumes are created
+# AzServiceIP  - the SmartConnect FQDN or IP for the DATA access zone
+#                (this is the NFS endpoint that nodes mount, NOT the PAPI endpoint)
+# ClusterName  - must match a clusterName from isilon-creds secret
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: powerscale-az2
+provisioner: csi-isilon.dellemc.com
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+parameters:
+  AccessZone: "az2"
+  IsiPath: "/ifs/data/az2/csi"
+  AzServiceIP: "smartconnect-az2.example.com"
+  ClusterName: "my-powerscale"
+  RootClientEnabled: "false"
+volumeBindingMode: Immediate

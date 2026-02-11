@@ -1,0 +1,84 @@
+# Dell CSM Operator CR for PowerScale CSI Driver
+# Use this if you installed the CSM Operator (Option A in steps.md).
+# If you used Helm (Option B), skip this file.
+apiVersion: storage.dell.com/v1
+kind: ContainerStorageModule
+metadata:
+  name: isilon
+  namespace: isilon
+spec:
+  version: v1.16.1
+  driver:
+    csiDriverType: "isilon"
+    csiDriverSpec:
+      fSGroupPolicy: "ReadWriteOnceWithFSType"
+      storageCapacity: true
+    authSecret: isilon-creds
+    replicas: 2
+    dnsPolicy: ClusterFirstWithHostNet
+    forceRemoveDriver: true
+    common:
+      imagePullPolicy: IfNotPresent
+      envs:
+        - name: X_CSI_VERBOSE
+          value: "1"
+        - name: X_CSI_ISI_PORT
+          value: "8080"
+        - name: X_CSI_ISI_PATH
+          value: "/ifs/data/csi"
+        - name: X_CSI_ISI_NO_PROBE_ON_START
+          value: "false"
+        - name: X_CSI_ISI_AUTOPROBE
+          value: "true"
+        # Set to "false" in production and provide real certs in isilon-certs-0
+        - name: X_CSI_ISI_SKIP_CERTIFICATE_VALIDATION
+          value: "true"
+        - name: X_CSI_ISI_AUTH_TYPE
+          value: "0"
+        - name: X_CSI_CUSTOM_TOPOLOGY_ENABLED
+          value: "false"
+        - name: KUBELET_CONFIG_DIR
+          value: "/var/lib/kubelet"
+        - name: "CERT_SECRET_COUNT"
+          value: "1"
+        - name: "CSI_LOG_LEVEL"
+          value: "info"
+    controller:
+      envs:
+        - name: X_CSI_ISI_QUOTA_ENABLED
+          value: "true"
+        - name: X_CSI_ISI_ACCESS_ZONE
+          value: "System"
+        - name: X_CSI_ISI_VOLUME_PATH_PERMISSIONS
+          value: "0777"
+        - name: X_CSI_HEALTH_MONITOR_ENABLED
+          value: "false"
+        - name: X_CSI_ISI_IGNORE_UNRESOLVABLE_HOSTS
+          value: "false"
+        - name: X_CSI_MAX_PATH_LIMIT
+          value: "192"
+    node:
+      envs:
+        - name: X_CSI_MAX_VOLUMES_PER_NODE
+          value: "0"
+        - name: X_CSI_ALLOWED_NETWORKS
+          value: ""
+        - name: X_CSI_HEALTH_MONITOR_ENABLED
+          value: "false"
+        - name: X_CSI_MAX_PATH_LIMIT
+          value: "192"
+    sideCars:
+      - name: provisioner
+        args: ["--volume-name-prefix=csipscale"]
+      - name: external-health-monitor
+        enabled: false
+        args: ["--monitor-interval=60s"]
+  modules:
+    - name: authorization
+      enabled: false
+    - name: replication
+      enabled: false
+    - name: observability
+      enabled: false
+    - name: resiliency
+      enabled: false
